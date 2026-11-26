@@ -61,7 +61,7 @@ Time from a fresh instance to the first request, as measured:
 
 | Step | Time |
 |---|---|
-| Step 1: check, venv, patched vllm-neuron | about 8 minutes |
+| Step 1: check, venv, patched vllm-neuron | about 8 minutes (measured on Neuron SDK 2.33.0; 17 minutes on 2.33.1, where the PyPI downloads were slow) |
 | Step 2: download 178 GB and check sha256 | depends on the bandwidth to Hugging Face (not measured) |
 | Step 3: first start, compiling every graph | about 31 minutes |
 | Step 5 / 6: smoke test / benchmark | under 1 minute / about 12 minutes |
@@ -127,7 +127,7 @@ local disk. Paths and defaults: [scripts/env.sh](scripts/env.sh).
 
 ## Step 1. Set up the software
 
-About 8 minutes.
+About 8 minutes (measured on Neuron SDK 2.33.0; 17 minutes on 2.33.1, where the PyPI downloads were slow).
 
 ```bash
 cd /mnt/nvme/mimo
@@ -140,7 +140,8 @@ bash scripts/setup_source.sh    # clone vllm-neuron, apply the patches, check th
 
 - `check_host.sh` ends with `all checks passed`.
 - `setup_venv.sh` installs the DLAMI venv's exact package list ([requirements/serve-freeze.txt](requirements/serve-freeze.txt))
-  with `--no-deps` from PyPI and the Neuron pip index, then checks the result line by line (about 7 minutes).
+  with `--no-deps` from PyPI and the Neuron pip index, then checks the result line by line (about 7 minutes on
+  Neuron SDK 2.33.0; 16 minutes on 2.33.1, where the PyPI downloads were slow).
 - `setup_source.sh` clones [vllm-project/vllm-neuron](https://github.com/vllm-project/vllm-neuron) at
   `release-0.29.0.1.2.0`, applies the three patches with `git am`, checks the tree hashes against
   [sources.lock.json](sources.lock.json) and installs it in editable mode (needed: vLLM finds the plugin through its

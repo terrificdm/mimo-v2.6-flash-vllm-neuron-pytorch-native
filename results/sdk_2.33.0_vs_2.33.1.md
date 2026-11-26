@@ -21,8 +21,8 @@ are the ones published before the move ([bench/2.33.0/](bench/2.33.0/)); the 2.3
   minor version updates of non-Neuron packages (for example openai, anthropic, xgrammar, mistral_common, pydantic,
   starlette), 22 removed packages (the Scrapy / Twisted stack, lxml, pyOpenSSL, ...) and one added package
   (neuron-agentic-development 1.4).
-- The DLAMI's vllm-neuron sources are identical to vllm-neuron `release-0.29.0.1.2.0`, the base of the patches. The
-  three patches apply unchanged and the tree hashes match [sources.lock.json](../sources.lock.json), so the model
+- The DLAMI ships the same vllm-neuron version (0.29.0.1.2.0). The three patches apply unchanged to
+  `release-0.29.0.1.2.0` and the tree hashes match [sources.lock.json](../sources.lock.json), so the model
   code is the same on both versions.
 
 ## 2. What ran on 2.33.1

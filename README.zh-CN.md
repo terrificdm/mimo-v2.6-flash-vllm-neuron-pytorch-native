@@ -57,7 +57,7 @@ MMLU-Pro 是 0.80，见[精度](#精度)）。
 
 | 步骤 | 耗时 |
 |---|---|
-| 第 1 步：检查、建 venv、安装打过补丁的 vllm-neuron | 约 8 分钟 |
+| 第 1 步：检查、建 venv、安装打过补丁的 vllm-neuron | 约 8 分钟（在 Neuron SDK 2.33.0 上测得；2.33.1 上 17 分钟，当时从 PyPI 下载很慢） |
 | 第 2 步：下载 178 GB 并核对 sha256 | 取决于到 Hugging Face 的带宽（没有实测） |
 | 第 3 步：第一次启动，编译全部图 | 约 31 分钟 |
 | 第 5 / 6 步：冒烟测试 / benchmark | 不到 1 分钟 / 约 12 分钟 |
@@ -118,7 +118,7 @@ mkdir -p /mnt/nvme/mimo
 
 ## 第 1 步：安装软件
 
-约 8 分钟。
+约 8 分钟（在 Neuron SDK 2.33.0 上测得；2.33.1 上 17 分钟，当时从 PyPI 下载很慢）。
 
 ```bash
 cd /mnt/nvme/mimo
@@ -131,7 +131,8 @@ bash scripts/setup_source.sh    # clone vllm-neuron、打补丁、核对哈希�
 
 - `check_host.sh` 最后一行是 `all checks passed`。
 - `setup_venv.sh` 用 `--no-deps` 从 PyPI 和 Neuron pip 源安装 DLAMI venv 的完整包清单
-  （[requirements/serve-freeze.txt](requirements/serve-freeze.txt)），再逐行核对结果（约 7 分钟）。
+  （[requirements/serve-freeze.txt](requirements/serve-freeze.txt)），再逐行核对结果（Neuron SDK 2.33.0 上约 7 分钟；
+  2.33.1 上 16 分钟，当时从 PyPI 下载很慢）。
 - `setup_source.sh` 把 [vllm-project/vllm-neuron](https://github.com/vllm-project/vllm-neuron) clone 到
   `release-0.29.0.1.2.0`，用 `git am` 打上 3 个补丁，按 [sources.lock.json](sources.lock.json) 核对树哈希，然后
   editable 安装（必须这样装：vLLM 通过 entry point 找到插件）。最后一行是 `vllm-neuron installed (editable)`。
