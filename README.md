@@ -46,10 +46,10 @@ Key numbers (one trn2.48xlarge, `1m` profile with MTP k=3, `scripts/run_bench.sh
 
 | Measurement | Result |
 |---|---|
-| Short request (512 in / 128 out), concurrency 1 | TTFT 214 ms, TPOT 15.0 ms |
-| 8,192 in / 512 out, concurrency 1 | TTFT 890 ms, TPOT 10.7 ms |
-| First token at 940K / 30K tokens (first request) | 148.8 s / 3.24 s |
-| Same prompt again (prefix-cache hit), 940K / 30K | 3.38 s / 0.30 s |
+| Short request (512 in / 128 out), concurrency 1 | TTFT 209 ms, TPOT 14.9 ms |
+| 8,192 in / 512 out, concurrency 1 | TTFT 875 ms, TPOT 11.5 ms |
+| First token at 940K / 30K tokens (first request) | 148.6 s / 3.22 s |
+| Same prompt again (prefix-cache hit), 940K / 30K | 3.59 s / 0.29 s |
 | GSM8K / MMLU (200 questions each, 0-shot, greedy) | 98.0 % / 79.5 % |
 | First start from an empty compile cache | 31 minutes |
 
@@ -77,17 +77,17 @@ Time from a fresh instance to the first request, as measured:
 - A root volume of at least 512 GB (the DLAMI's minimum for Trn instances); the weights, venv and compile cache go on
   the local NVMe drives (below).
 
-**AMI and software**: the Neuron multi-framework DLAMI for **Neuron SDK 2.33.0** on Ubuntu 24.04. The validated
-image is named `Deep Learning AMI Neuron (Ubuntu 24.04) SDK 2.33.0 20261020`; find its ID in your Region with:
+**AMI and software**: the Neuron multi-framework DLAMI for **Neuron SDK 2.33.1** on Ubuntu 24.04. The validated
+image is named `Deep Learning AMI Neuron (Ubuntu 24.04) SDK 2.33.1 20261112`; find its ID in your Region with:
 
 ```bash
 aws ec2 describe-images --region <region> --owners amazon \
-  --filters "Name=name,Values=Deep Learning AMI Neuron (Ubuntu 24.04) SDK 2.33.0*" \
+  --filters "Name=name,Values=Deep Learning AMI Neuron (Ubuntu 24.04) SDK 2.33.1*" \
   --query 'sort_by(Images, &CreationDate)[-1].[ImageId, Name]' --output text
 ```
 
 Do not use the `.../latest/image_id` SSM parameter of the
-[DLAMI guide](https://awsdocs-neuron.readthedocs-hosted.com/en/v2.33.0/setup/multiframework-dlami.html): it points to
+[DLAMI guide](https://awsdocs-neuron.readthedocs-hosted.com/en/v2.33.1/setup/multiframework-dlami.html): it points to
 the newest Neuron SDK, on which `scripts/check_host.sh` fails. The DLAMI ships the venv
 `/opt/aws_neuronx_venv_pytorch_inference_vllm_0_29_0_1_2_0`, whose package list this tutorial copies into a separate
 venv; the DLAMI venv itself is not modified.
@@ -97,7 +97,7 @@ venv; the DLAMI venv itself is not modified.
 >
 > | Component | Version |
 > |---|---|
-> | Neuron SDK | 2.33.0 |
+> | Neuron SDK | 2.33.1 |
 > | vllm-neuron | 0.29.0.1.2.0 + the patches in this repository |
 > | vLLM | 0.29.0 |
 > | torch | 2.13.0 |
@@ -313,22 +313,23 @@ Results of the recommended configuration (`1m`, MTP k=3):
 
 | Workload | TTFT | TPOT | Output tok/s |
 |---|---|---|---|
-| 512 in / 128 out, concurrency 1 | 214 ms | 15.0 ms | 60.4 |
-| 512 in / 128 out, concurrency 4 | 396 ms (mean) | 33.9 ms | 101.2 |
-| 8,192 in / 512 out, concurrency 1 | 890 ms | 10.7 ms | 80.9 |
-| 8,192 in / 512 out, concurrency 4 | 1,733 ms (mean) | 29.6 ms | 115.5 |
-| 32,768 in / 256 out, concurrency 1 | 3,687 ms | 16.2 ms | 32.8 |
-| 131,072 in / 128 out, concurrency 1 | 15,762 ms | 17.1 ms | 7.1 |
-| 30K needle prompt: first / repeat / follow-up | 3.24 / 0.30 / 0.31 s | — | — |
-| 940K needle prompt: first / repeat / follow-up | 148.8 / 3.38 / 3.20 s | — | — |
-| image / video / audio (TTFT, median of 3) | 0.22 / 0.33 / 0.22 s | — | — |
+| 512 in / 128 out, concurrency 1 | 209 ms | 14.9 ms | 60.9 |
+| 512 in / 128 out, concurrency 4 | 356 ms (mean) | 27.5 ms | 123.4 |
+| 8,192 in / 512 out, concurrency 1 | 875 ms | 11.5 ms | 75.7 |
+| 8,192 in / 512 out, concurrency 4 | 1,603 ms (mean) | 24.6 ms | 130.2 |
+| 32,768 in / 256 out, concurrency 1 | 3,672 ms | 17.1 ms | 31.9 |
+| 131,072 in / 128 out, concurrency 1 | 15,693 ms | 16.5 ms | 7.2 |
+| 30K needle prompt: first / repeat / follow-up | 3.22 / 0.29 / 0.30 s | — | — |
+| 940K needle prompt: first / repeat / follow-up | 148.6 / 3.59 / 3.45 s | — | — |
+| image / video / audio (TTFT, median of 3) | 0.22 / 0.29 / 0.22 s | — | — |
 
-GSM8K 98.0 %, MMLU 79.5 % (200 questions each). HBM per logical core: 20.96 GiB at ready, 21.67 GiB on the busiest
-core after the 940K prompt (limit 24 GiB). First start from an empty compile cache: 1,877 s.
+GSM8K 98.0 %, MMLU 79.5 % (200 questions each). HBM per logical core: 20.96 GiB at ready, 21.66 GiB on the busiest
+core after the 940K prompt (limit 24 GiB). First start from an empty compile cache: 1,853 s.
 
 The same suite was run on the earlier deployment of this model with the PyTorch/XLA backend (Neuron SDK 2.32,
 vllm-neuron 0.24); the comparison and the 1M configuration with 4 sequences are in
-[results/bench_summary.md](results/bench_summary.md).
+[results/bench_summary.md](results/bench_summary.md). The same runs on Neuron SDK 2.33.0 and the differences:
+[results/sdk_2.33.0_vs_2.33.1.md](results/sdk_2.33.0_vs_2.33.1.md).
 
 Notes:
 
@@ -392,7 +393,7 @@ Method and numbers: [results/accuracy_summary.md](results/accuracy_summary.md),
 
 Details: [docs/limitations.md](docs/limitations.md).
 
-- Validated only on Neuron SDK 2.33.0 / vllm-neuron 0.29.0.1.2.0 with the PyTorch native backend.
+- Validated only on Neuron SDK 2.33.1 / vllm-neuron 0.29.0.1.2.0 with the PyTorch native backend.
 - `seed` with speculative decoding returns HTTP 400; speculative decoding is not bit-exact with `--spec off`.
 - One image, video or audio item can have at most 114,688 tokens on the 1M profiles (videos of about 128K tokens and
   more are not supported); a 4K video at the default 32 frames is too large.
@@ -431,7 +432,7 @@ Every file is described in [docs/development.md](docs/development.md#repository-
 
 - [XiaomiMiMo/MiMo-V2.6-Flash-MOPD on Hugging Face](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-MOPD)
 - [vllm-project/vllm-neuron](https://github.com/vllm-project/vllm-neuron)
-- [Neuron multi-framework DLAMI (2.33.0)](https://awsdocs-neuron.readthedocs-hosted.com/en/v2.33.0/setup/multiframework-dlami.html)
+- [Neuron multi-framework DLAMI (2.33.1)](https://awsdocs-neuron.readthedocs-hosted.com/en/v2.33.1/setup/multiframework-dlami.html)
 - [mimo-v2.6-flash-vllm-neuron-pytorch-xla](https://github.com/terrificdm/mimo-v2.6-flash-vllm-neuron-pytorch-xla):
   the same model on the vllm-neuron PyTorch/XLA backend (Neuron SDK 2.32); differences:
   [design notes](docs/design-notes.md#compared-with-the-pytorchxla-deployment)

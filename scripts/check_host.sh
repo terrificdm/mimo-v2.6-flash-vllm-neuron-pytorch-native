@@ -21,9 +21,9 @@ itype=$(curl -s -m 2 -H "X-aws-ec2-metadata-token: $tok" http://169.254.169.254/
 if [ -x "$DLAMI_VENV/bin/python" ]; then
   vers=$("$DLAMI_VENV/bin/python" -c 'import importlib.metadata as m; print(m.version("vllm-neuron"), m.version("vllm"))' 2>/dev/null || true)
   [ "$vers" = "0.29.0.1.2.0 0.29.0" ] && ok "DLAMI venv vllm-neuron / vllm = $vers" \
-    || bad "DLAMI venv has vllm-neuron / vllm '$vers', expected '0.29.0.1.2.0 0.29.0' (Neuron SDK 2.33.0 DLAMI)"
+    || bad "DLAMI venv has vllm-neuron / vllm '$vers', expected '0.29.0.1.2.0 0.29.0' (Neuron SDK 2.33.1 DLAMI)"
 else
-  bad "missing $DLAMI_VENV: use the Neuron multi-framework DLAMI for Neuron SDK 2.33.0"
+  bad "missing $DLAMI_VENV: use the Neuron multi-framework DLAMI for Neuron SDK 2.33.1"
 fi
 [ -x /usr/bin/python3.12 ] && ok "/usr/bin/python3.12" || bad "missing /usr/bin/python3.12 (setup_venv.sh needs it)"
 for c in git curl neuron-ls; do command -v "$c" >/dev/null && ok "command $c" || bad "command $c not found"; done

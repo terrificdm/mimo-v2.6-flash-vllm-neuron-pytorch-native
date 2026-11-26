@@ -6,7 +6,7 @@ The server log is `$MIMO_ROOT/logs/serve-latest.log` (a link to the log of the l
 
 | Symptom | Cause and fix |
 |---|---|
-| `check_host.sh`: `missing /opt/aws_neuronx_venv_pytorch_inference_vllm_0_29_0_1_2_0` | not the Neuron SDK 2.33.0 DLAMI; launch the instance from that AMI |
+| `check_host.sh`: `missing /opt/aws_neuronx_venv_pytorch_inference_vllm_0_29_0_1_2_0` | not the Neuron SDK 2.33.1 DLAMI; launch the instance from that AMI |
 | `setup_venv.sh`: `venv differs from requirements/serve-freeze.txt` | something was installed into `$VENV` by hand; remove `$VENV` and run the script again |
 | `setup_source.sh`: `patch files do not match sources.lock.json` | the patch files changed (for example by a Git setting that rewrites line endings); clone the repository again |
 | `setup_source.sh`: `exists but its tree is ...` | `$SRC_DIR/vllm-neuron` is from another version; move it away and run again |
@@ -18,7 +18,7 @@ The server log is `$MIMO_ROOT/logs/serve-latest.log` (a link to the log of the l
 
 | Symptom | Cause and fix |
 |---|---|
-| not ready after 20 minutes | the first start compiles for 25-35 minutes; `bash scripts/wait_ready.sh` prints the last log line every 5 minutes |
+| not ready after 20 minutes | the first start compiles for 23-35 minutes; `bash scripts/wait_ready.sh` prints the last log line every 5 minutes |
 | `fp8 quantization is currently not supported in neuron` | the vllm-neuron plugin is not registered: run `scripts/setup_source.sh` (editable install), and do not set `VLLM_PLUGINS` without `neuron` |
 | the log shows `on the XLA route`, or no `Using neuron_native backend` | `VLLM_NEURON_BACKEND` is not `neuron_native`; start through `scripts/serve.sh`, which sets it |
 | host out of memory during the first compile | keep `NEURON_LIBTORCH_PARALLEL_TRACE_WORKERS=12`, use `scripts/serve.sh` (separate compile directory per option), do not run other large jobs at the same time |

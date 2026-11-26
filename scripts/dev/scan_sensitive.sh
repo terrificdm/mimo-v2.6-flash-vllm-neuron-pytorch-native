@@ -65,6 +65,11 @@ my %allow = (
     "127.0.0.1"       => "loopback",
     "0.0.0.0"         => "wildcard bind address",
     "169.254.169.254" => "EC2 instance metadata service (scripts/check_host.sh reads the instance type)",
+    "2.35.33.0"       => "aws-neuronx-runtime-lib version (results/sdk_2.33.0_vs_2.33.1.md)",
+    "2.35.49.0"       => "aws-neuronx-collectives version (results/sdk_2.33.0_vs_2.33.1.md)",
+    "2.31.8.0"        => "aws-neuronx-dkms version (results/sdk_2.33.0_vs_2.33.1.md)",
+    "2.19.74.0"       => "aws-neuronx-oci-hook version (results/sdk_2.33.0_vs_2.33.1.md)",
+    "2.33.38.0"       => "aws-neuronx-tools version (results/sdk_2.33.0_vs_2.33.1.md)",
   },
   account_id => {
     "177765031044" => "total size in bytes of the checkpoint (weights.lock.json, check_host.sh comment)",

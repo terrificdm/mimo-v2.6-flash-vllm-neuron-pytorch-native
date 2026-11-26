@@ -2,12 +2,12 @@
 
 ## Platform
 
-- Validated only on one trn2.48xlarge with the Neuron multi-framework DLAMI for Neuron SDK 2.33.0, vllm-neuron
+- Validated only on one trn2.48xlarge with the Neuron multi-framework DLAMI for Neuron SDK 2.33.1, vllm-neuron
   0.29.0.1.2.0 (plus the patches in this repository), vLLM 0.29.0, torch 2.13.0, neuronx-cc 2.28.7631.0, and the
   vllm-neuron PyTorch native backend. Other versions are not tested.
 - The deployment uses the whole instance: tensor parallel 64 with expert parallel 64 over the 64 logical
   NeuronCores. One server per instance.
-- The first start compiles for about 25-35 minutes and uses a large part of the 2 TB host memory (64 ranks trace at
+- The first start compiles for about 23-35 minutes and uses a large part of the 2 TB host memory (64 ranks trace at
   the same time; `scripts/check_host.sh` requires at least 1,900 GiB). Weights and compile cache live on the instance-store NVMe and are lost when the instance stops.
 
 ## Requests

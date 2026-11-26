@@ -43,10 +43,10 @@
 
 | 测试 | 结果 |
 |---|---|
-| 短请求（输入 512 / 输出 128），并发 1 | TTFT 214 ms，TPOT 15.0 ms |
-| 输入 8,192 / 输出 512，并发 1 | TTFT 890 ms，TPOT 10.7 ms |
-| 940K / 30K token 的首 token（第一次请求） | 148.8 s / 3.24 s |
-| 同一 prompt 再发一次（前缀缓存命中），940K / 30K | 3.38 s / 0.30 s |
+| 短请求（输入 512 / 输出 128），并发 1 | TTFT 209 ms，TPOT 14.9 ms |
+| 输入 8,192 / 输出 512，并发 1 | TTFT 875 ms，TPOT 11.5 ms |
+| 940K / 30K token 的首 token（第一次请求） | 148.6 s / 3.22 s |
+| 同一 prompt 再发一次（前缀缓存命中），940K / 30K | 3.59 s / 0.29 s |
 | GSM8K / MMLU（各 200 题，0-shot，greedy） | 98.0 % / 79.5 % |
 | 编译缓存为空时第一次启动 | 31 分钟 |
 
@@ -71,16 +71,16 @@ MMLU-Pro 是 0.80，见[精度](#精度)）。
 - 安全组只放行入站 **SSH**。server 监听 `127.0.0.1:8000`，用 `ssh -L 8000:127.0.0.1:8000 ...` 访问。
 - 根盘至少 512 GB（DLAMI 对 Trn 实例的最低要求）；权重、venv 和编译缓存放在本地 NVMe 上（见下文）。
 
-**AMI 与软件**：Neuron SDK **2.33.0** 的 Neuron multi-framework DLAMI（Ubuntu 24.04）。验证用的镜像名是
-`Deep Learning AMI Neuron (Ubuntu 24.04) SDK 2.33.0 20261020`，在你的 Region 里这样查它的 ID：
+**AMI 与软件**：Neuron SDK **2.33.1** 的 Neuron multi-framework DLAMI（Ubuntu 24.04）。验证用的镜像名是
+`Deep Learning AMI Neuron (Ubuntu 24.04) SDK 2.33.1 20261112`，在你的 Region 里这样查它的 ID：
 
 ```bash
 aws ec2 describe-images --region <region> --owners amazon \
-  --filters "Name=name,Values=Deep Learning AMI Neuron (Ubuntu 24.04) SDK 2.33.0*" \
+  --filters "Name=name,Values=Deep Learning AMI Neuron (Ubuntu 24.04) SDK 2.33.1*" \
   --query 'sort_by(Images, &CreationDate)[-1].[ImageId, Name]' --output text
 ```
 
-不要用 [DLAMI 指南](https://awsdocs-neuron.readthedocs-hosted.com/en/v2.33.0/setup/multiframework-dlami.html)里的
+不要用 [DLAMI 指南](https://awsdocs-neuron.readthedocs-hosted.com/en/v2.33.1/setup/multiframework-dlami.html)里的
 `.../latest/image_id` SSM 参数：它指向最新的 Neuron SDK，`scripts/check_host.sh` 会不通过。DLAMI 自带 venv
 `/opt/aws_neuronx_venv_pytorch_inference_vllm_0_29_0_1_2_0`；本教程按它的包清单另建一个 venv，不修改 DLAMI 自带的 venv。
 
@@ -89,7 +89,7 @@ aws ec2 describe-images --region <region> --owners amazon \
 >
 > | 组件 | 版本 |
 > |---|---|
-> | Neuron SDK | 2.33.0 |
+> | Neuron SDK | 2.33.1 |
 > | vllm-neuron | 0.29.0.1.2.0 + 本仓库的补丁 |
 > | vLLM | 0.29.0 |
 > | torch | 2.13.0 |
@@ -296,21 +296,22 @@ token，并发 1 和 4）、needle 长 prompt（30K 和 940K token：第一次�
 
 | 负载 | TTFT | TPOT | 输出 tok/s |
 |---|---|---|---|
-| 输入 512 / 输出 128，并发 1 | 214 ms | 15.0 ms | 60.4 |
-| 输入 512 / 输出 128，并发 4 | 396 ms（平均） | 33.9 ms | 101.2 |
-| 输入 8,192 / 输出 512，并发 1 | 890 ms | 10.7 ms | 80.9 |
-| 输入 8,192 / 输出 512，并发 4 | 1,733 ms（平均） | 29.6 ms | 115.5 |
-| 输入 32,768 / 输出 256，并发 1 | 3,687 ms | 16.2 ms | 32.8 |
-| 输入 131,072 / 输出 128，并发 1 | 15,762 ms | 17.1 ms | 7.1 |
-| 30K needle prompt：第一次 / 重复 / 追问 | 3.24 / 0.30 / 0.31 s | — | — |
-| 940K needle prompt：第一次 / 重复 / 追问 | 148.8 / 3.38 / 3.20 s | — | — |
-| 图片 / 视频 / 音频（TTFT，3 次中位数） | 0.22 / 0.33 / 0.22 s | — | — |
+| 输入 512 / 输出 128，并发 1 | 209 ms | 14.9 ms | 60.9 |
+| 输入 512 / 输出 128，并发 4 | 356 ms（平均） | 27.5 ms | 123.4 |
+| 输入 8,192 / 输出 512，并发 1 | 875 ms | 11.5 ms | 75.7 |
+| 输入 8,192 / 输出 512，并发 4 | 1,603 ms（平均） | 24.6 ms | 130.2 |
+| 输入 32,768 / 输出 256，并发 1 | 3,672 ms | 17.1 ms | 31.9 |
+| 输入 131,072 / 输出 128，并发 1 | 15,693 ms | 16.5 ms | 7.2 |
+| 30K needle prompt：第一次 / 重复 / 追问 | 3.22 / 0.29 / 0.30 s | — | — |
+| 940K needle prompt：第一次 / 重复 / 追问 | 148.6 / 3.59 / 3.45 s | — | — |
+| 图片 / 视频 / 音频（TTFT，3 次中位数） | 0.22 / 0.29 / 0.22 s | — | — |
 
-GSM8K 98.0 %、MMLU 79.5 %（各 200 题）。每个逻辑核的 HBM：就绪时 20.96 GiB，940K prompt 之后最忙的核 21.67 GiB（上限
-24 GiB）。编译缓存为空时第一次启动：1,877 s。
+GSM8K 98.0 %、MMLU 79.5 %（各 200 题）。每个逻辑核的 HBM：就绪时 20.96 GiB，940K prompt 之后最忙的核 21.66 GiB（上限
+24 GiB）。编译缓存为空时第一次启动：1,853 s。
 
 同一套测试也在这个模型之前的 PyTorch/XLA 后端部署（Neuron SDK 2.32、vllm-neuron 0.24）上跑过；对比和 1M 4 并发配置的
-结果见 [results/bench_summary.md](results/bench_summary.md)。
+结果见 [results/bench_summary.md](results/bench_summary.md)。同样的测试在 Neuron SDK 2.33.0 上的结果和差异见
+[results/sdk_2.33.0_vs_2.33.1.md](results/sdk_2.33.0_vs_2.33.1.md)。
 
 说明：
 
@@ -369,7 +370,7 @@ bash scripts/serve.sh --profile 8k                  # --spec off | mtp1 | mtp2 |
 
 详见 [docs/limitations.md](docs/limitations.md)。
 
-- 只在 Neuron SDK 2.33.0 / vllm-neuron 0.29.0.1.2.0 的 PyTorch native 后端上验证过。
+- 只在 Neuron SDK 2.33.1 / vllm-neuron 0.29.0.1.2.0 的 PyTorch native 后端上验证过。
 - 开投机解码时带 `seed` 的请求返回 HTTP 400；投机解码与 `--spec off` 的输出不逐位一致。
 - 1M profile 上单个图片、视频或音频条目最多 114,688 token（约 128K token 及以上的视频不支持）；默认 32 帧抽样的 4K 视频
   超限。
@@ -408,7 +409,7 @@ bash scripts/serve.sh --profile 8k                  # --spec off | mtp1 | mtp2 |
 
 - [Hugging Face 上的 XiaomiMiMo/MiMo-V2.6-Flash-MOPD](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-MOPD)
 - [vllm-project/vllm-neuron](https://github.com/vllm-project/vllm-neuron)
-- [Neuron multi-framework DLAMI（2.33.0）](https://awsdocs-neuron.readthedocs-hosted.com/en/v2.33.0/setup/multiframework-dlami.html)
+- [Neuron multi-framework DLAMI（2.33.1）](https://awsdocs-neuron.readthedocs-hosted.com/en/v2.33.1/setup/multiframework-dlami.html)
 - [mimo-v2.6-flash-vllm-neuron-pytorch-xla](https://github.com/terrificdm/mimo-v2.6-flash-vllm-neuron-pytorch-xla)：
   同一模型在 vllm-neuron PyTorch/XLA 后端（Neuron SDK 2.32）上的部署；两者的差别见
   [设计说明](docs/design-notes.md#compared-with-the-pytorchxla-deployment)
