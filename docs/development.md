@@ -15,7 +15,7 @@ Top level:
 | Directory | File | Content |
 |---|---|---|
 | `patches/vllm-neuron/` | `0001-...`, `0002-...`, `0003-...` | the model support as patches on vllm-neuron `release-0.29.0.1.2.0` ([Patches](#patches)) |
-| `requirements/` | `serve-freeze.txt` | the DLAMI vLLM venv's 370 packages with exact versions (installed with `--no-deps`) |
+| `requirements/` | `serve-freeze.txt` | the DLAMI vLLM venv's 349 packages with exact versions (installed with `--no-deps`) |
 | | `audio.txt` | `av` and `soundfile` for audio decoding |
 | `config/` | `serve_args.json` | environment, profiles (`1m`, `1m_c4`, `8k`, `8k_torch`), speculative options, `placement_sha256` ([configuration.md](configuration.md)) |
 | | `placement3_s5.json` | expert placement of the 1M profiles: 64 ranks × 5 slots for each of the 47 MoE layers |

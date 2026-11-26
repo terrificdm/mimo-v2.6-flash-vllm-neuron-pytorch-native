@@ -22,7 +22,7 @@ else
 fi
 pipv=$("$DLAMI_VENV/bin/pip" --version 2>/dev/null | awk '{print $2}')
 [ -n "$pipv" ] && { "$VENV/bin/pip" install -q "pip==$pipv" || die 1 "pip==$pipv failed"; }
-log "installing requirements/serve-freeze.txt (about 370 packages, several minutes)"
+log "installing requirements/serve-freeze.txt (about 350 packages, several minutes)"
 "$VENV/bin/pip" install -q --no-deps --extra-index-url "$INDEX" -r "$FREEZE" || die 1 "serve-freeze.txt failed"
 "$VENV/bin/pip" install -q --no-deps --extra-index-url "$INDEX" -r "$AUDIO" || die 1 "audio.txt failed"
 
