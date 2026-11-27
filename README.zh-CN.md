@@ -317,6 +317,9 @@ GSM8K 98.0 %、MMLU 79.5 %（各 200 题）。每个逻辑核的 HBM：就绪时
 - `vllm bench serve` 的随机 token prompt 是投机解码最差的情况（草稿很少被接受）；在自然文本上，MTP k=3 的输出吞吐是关投机的
   1.4–2.0 倍（[speculative-decoding.md](docs/speculative-decoding.md#2-how-much-it-helps)）。
 - 一个请求可以占满整个 1M KV 池；同时有多个长请求时，后面的要排队。
+- 940K 的前缀缓存命中在设备上约 0.4 s，其余大部分是 server 的 CPU 工作（940K token prompt 的 chat template 和分词约
+  2 s），所以会随主机 CPU 负载变化：在同一台实例上重复测量（`1m_c4`，关投机）约为 2.7 s，上表的
+  3.59 / 3.45 s 是在主机负载较高时测得的。
 
 ## 重启与恢复
 

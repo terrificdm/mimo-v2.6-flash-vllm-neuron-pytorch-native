@@ -25,6 +25,11 @@ core after the 940K prompt (limit 24 GiB). First start from an empty compile cac
 
 GSM8K / MMLU wall time with 4 workers: 170 s / 44 s. Summary: [bench/1m-mtp3.summary.json](bench/1m-mtp3.summary.json).
 
+A 940K prefix-cache hit spends about 0.4 s on the device; most of the rest is CPU work in the server (chat template
+and tokenization of the 940K-token prompt take about 2 s), so it varies with host CPU load. Repeated measurements on
+one instance (`1m_c4`, speculation off) gave about 2.7 s; the 3.59 / 3.45 s above were measured under higher host
+load.
+
 ## 2. Native backend against the earlier PyTorch/XLA deployment
 
 The earlier deployment of this model used the vllm-neuron PyTorch/XLA backend (Neuron SDK 2.32, vllm-neuron 0.24,
@@ -94,6 +99,9 @@ Reading the comparison:
 - **Concurrency 4**: the XLA deployment admitted one request at a time at 1M (its KV pool held one 1M sequence), so
   its c4 rows are mostly queueing. The native scheduler admits by actual length and runs all 4.
 - **Long prompts** prefill 19-33 % faster.
+- **940K prefix-cache hits** (3.3-3.6 s in all three columns) are mostly CPU work in the server and vary with host
+  load (about 2.7 s in repeated native measurements on one instance), so the differences between the columns should
+  not be read as a backend difference.
 - **Short prompts** reach the first token slightly faster than before (192 ms against 198 ms); without the 512-token
   prefill bucket the native server took 253 ms, because a 512-token prompt was padded to 1024 tokens.
 - **MTP k=3** helps where drafts are accepted (8K row: TPOT 16.0 → 11.7 ms; GSM8K 43 % less wall time) and costs

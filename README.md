@@ -337,6 +337,10 @@ Notes:
   accepted); on natural text MTP k=3 gives 1.4-2.0× the output throughput of no speculation
   ([speculative-decoding.md](docs/speculative-decoding.md#2-how-much-it-helps)).
 - One request can use the whole 1M KV pool; with several long requests, later ones wait.
+- A 940K prefix-cache hit spends about 0.4 s on the device; most of the rest is CPU work in the server (chat template
+  and tokenization of the 940K-token prompt take about 2 s), so it varies with host CPU load: repeated measurements
+  on one instance (`1m_c4`, speculation off) gave about 2.7 s, and the 3.59 / 3.45 s above were measured under higher
+  host load.
 
 ## Restarting and recovery
 
