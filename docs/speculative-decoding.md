@@ -33,7 +33,7 @@ and least often on random-token prompts.
   of `off`, the 1M server at concurrency 4 0.89-0.96× and at concurrency 8 1.01-1.11×; greedy stays at 1.20-1.64×.
   At concurrency 1: 8K 1.43× / 2.14×, 1M 1.39× / 2.17× (GPU-aligned / greedy). The random-prompt rows of
   `scripts/run_bench.sh` show this case: decode time per token barely changes at 512 input tokens, while the
-  8192-token row drops from 16.0 to 11.7 ms per output token (`1m_c4`; 8.0-11.7 ms over repeated runs, because the
+  8192-token row drops from 16.0 to 11.7 ms per output token (`1m_c4`; 9.4-11.7 ms over repeated runs, because the
   number of accepted drafts on random tokens varies from run to run).
 - **Long prompts**: the draft layer adds work to prefill, so time to first token at 32K-940K tokens is 8-11 % longer
   with MTP k=3 than with `off`.

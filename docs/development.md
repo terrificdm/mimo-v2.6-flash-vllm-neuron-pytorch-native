@@ -43,9 +43,7 @@ Top level:
 | | `development.md` | this file |
 | | `release-checklist.md` | checks before a release |
 | `results/` | `bench_summary.md`, `accuracy_summary.md`, `README.md` | measured results and how they were obtained |
-| | `sdk_2.33.0_vs_2.33.1.md` | the same benchmark on Neuron SDK 2.33.0 and 2.33.1, compared |
 | `results/bench/` | `<profile>-<option>.summary.json` | summaries of `scripts/run_bench.sh` runs (Neuron SDK 2.33.1) |
-| `results/bench/2.33.0/` | `<profile>-<option>.summary.json` | the same runs on Neuron SDK 2.33.0 |
 
 Created on the instance, not in the repository (`MIMO_ROOT` defaults to `/mnt/nvme/mimo`): `$MIMO_ROOT/venv`,
 `$MIMO_ROOT/src/vllm-neuron`, `$MIMO_ROOT/hf` (checkpoint), `$MIMO_ROOT/cache` (compile caches),

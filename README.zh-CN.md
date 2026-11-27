@@ -51,13 +51,13 @@
 | 编译缓存为空时第一次启动 | 31 分钟 |
 
 GSM8K / MMLU 这一行是关闭思考的快速回归检查；其中 MMLU 只让模型回答选项字母，分数会低于模型能推理时的水平（开思考的
-MMLU-Pro 是 0.80，见[精度](#精度)）。
+MMLU-Pro 是 0.78，见[精度](#精度)）。
 
 从全新实例到第一次能发请求的实测耗时：
 
 | 步骤 | 耗时 |
 |---|---|
-| 第 1 步：检查、建 venv、安装打过补丁的 vllm-neuron | 约 8 分钟（在 Neuron SDK 2.33.0 上测得；2.33.1 上 17 分钟，当时从 PyPI 下载很慢） |
+| 第 1 步：检查、建 venv、安装打过补丁的 vllm-neuron | 约 17 分钟，大部分时间是从 PyPI 下载包 |
 | 第 2 步：下载 178 GB 并核对 sha256 | 取决于到 Hugging Face 的带宽（没有实测） |
 | 第 3 步：第一次启动，编译全部图 | 约 31 分钟 |
 | 第 5 / 6 步：冒烟测试 / benchmark | 不到 1 分钟 / 约 12 分钟 |
@@ -118,7 +118,7 @@ mkdir -p /mnt/nvme/mimo
 
 ## 第 1 步：安装软件
 
-约 8 分钟（在 Neuron SDK 2.33.0 上测得；2.33.1 上 17 分钟，当时从 PyPI 下载很慢）。
+约 17 分钟，大部分时间是从 PyPI 下载包。
 
 ```bash
 cd /mnt/nvme/mimo
@@ -131,8 +131,7 @@ bash scripts/setup_source.sh    # clone vllm-neuron、打补丁、核对哈希�
 
 - `check_host.sh` 最后一行是 `all checks passed`。
 - `setup_venv.sh` 用 `--no-deps` 从 PyPI 和 Neuron pip 源安装 DLAMI venv 的完整包清单
-  （[requirements/serve-freeze.txt](requirements/serve-freeze.txt)），再逐行核对结果（Neuron SDK 2.33.0 上约 7 分钟；
-  2.33.1 上 16 分钟，当时从 PyPI 下载很慢）。
+  （[requirements/serve-freeze.txt](requirements/serve-freeze.txt)），再逐行核对结果（约 16 分钟，大部分是下载）。
 - `setup_source.sh` 把 [vllm-project/vllm-neuron](https://github.com/vllm-project/vllm-neuron) clone 到
   `release-0.29.0.1.2.0`，用 `git am` 打上 3 个补丁，按 [sources.lock.json](sources.lock.json) 核对树哈希，然后
   editable 安装（必须这样装：vLLM 通过 entry point 找到插件）。最后一行是 `vllm-neuron installed (editable)`。
@@ -311,8 +310,7 @@ GSM8K 98.0 %、MMLU 79.5 %（各 200 题）。每个逻辑核的 HBM：就绪时
 24 GiB）。编译缓存为空时第一次启动：1,853 s。
 
 同一套测试也在这个模型之前的 PyTorch/XLA 后端部署（Neuron SDK 2.32、vllm-neuron 0.24）上跑过；对比和 1M 4 并发配置的
-结果见 [results/bench_summary.md](results/bench_summary.md)。同样的测试在 Neuron SDK 2.33.0 上的结果和差异见
-[results/sdk_2.33.0_vs_2.33.1.md](results/sdk_2.33.0_vs_2.33.1.md)。
+结果见 [results/bench_summary.md](results/bench_summary.md)。
 
 说明：
 
@@ -360,7 +358,9 @@ bash scripts/serve.sh --profile 8k                  # --spec off | mtp1 | mtp2 |
 - **Logits**：对真 FP32 参考（16 条 prompt × 64 步），与同一权重下 GPU 算法的 CPU 仿真相比，4 个默认配置的 p95 误差比
   0.84–0.94、σ 比 1.00–1.04（小于 1 表示比仿真的 GPU 更接近 FP32）。
 - **GSM8K / MMLU-Pro**（1,319 / 1,000 题，开思考）：FP8 与 BF16 权重的差在 1 个配对标准误以内（GSM8K greedy 都是
-  0.9712）。MMLU-Pro 用 GPU 对齐采样、`max_tokens` 8192 跑两次：0.797 和 0.804。
+  0.9712）。在默认部署（`1m`、MTP k=3）上，用 Python `random.Random(0)` 抽取的 1,000 道 MMLU-Pro test 题、
+  temperature 1.0 / top-p 0.95、`max_tokens` 8192 跑两次：0.784 和 0.781（题目子集和评分方法见
+  [results/accuracy_summary.md](results/accuracy_summary.md#2-fp8-against-bf16-weights)）。
 - **音频**：关投机时 LibriSpeech test-clean 1,551 词的词错率 2.19–2.26 %。
 - `scripts/run_bench.sh`：GSM8K 98.0 %，MMLU 79.5 %（各 200 题）。
 

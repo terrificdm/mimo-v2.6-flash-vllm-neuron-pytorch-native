@@ -30,8 +30,15 @@ harness (0-shot chat, thinking on, `max_tokens` 4096):
 | MMLU-Pro, sampled | 0.781 | 0.777 | −0.0040 |
 
 All differences are within one paired standard error. MMLU-Pro with `max_tokens` 4096 truncates 9-11 % of the
-answers on both sides, so the absolute scores are not comparable with published ones. On the final configuration,
-MMLU-Pro with GPU-aligned sampling and `max_tokens` 8192 gave 0.797 and 0.804 in two runs.
+answers on both sides, so the absolute scores are not comparable with published ones.
+
+On the default deployment (`1m`, MTP k=3, FP8 weights), with lm-eval 0.4.13 `local-chat-completions` (0-shot chat,
+thinking on):
+
+- MMLU-Pro: 1,000 questions of the TIGER-Lab/MMLU-Pro test split drawn with Python `random.Random(0)`, temperature
+  1.0 / top-p 0.95, `max_tokens` 8192, answers scored with the stock regex after removing Markdown `**`: 0.784 and
+  0.781 in two runs (greedy at `max_tokens` 4096: 0.761).
+- GSM8K: all 1,319 test questions, greedy, chat prompt (`gsm8k_cot_llama`), answers compared as numbers: 0.9682.
 
 ## 3. Audio
 

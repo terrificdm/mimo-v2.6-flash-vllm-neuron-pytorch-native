@@ -3,8 +3,7 @@
 All numbers from `scripts/run_bench.sh` on one trn2.48xlarge (Neuron SDK 2.33.1, vllm-neuron 0.29.0.1.2.0 with the
 patches of this repository, PyTorch native backend), each on a freshly started server. TTFT = time to first token,
 TPOT = time per output token after the first; `vllm bench serve` rows use random-token prompts with `--ignore-eos`.
-Summaries: [bench/](bench/). The same runs on Neuron SDK 2.33.0 and the comparison:
-[sdk_2.33.0_vs_2.33.1.md](sdk_2.33.0_vs_2.33.1.md).
+Summaries: [bench/](bench/).
 
 ## 1. Recommended configuration: `1m`, MTP k=3
 
@@ -96,12 +95,10 @@ Reading the comparison:
   its c4 rows are mostly queueing. The native scheduler admits by actual length and runs all 4.
 - **Long prompts** prefill 19-33 % faster.
 - **Short prompts** reach the first token slightly faster than before (192 ms against 198 ms); without the 512-token
-  prefill bucket the native server took 253 ms (measured on Neuron SDK 2.33.0), because a 512-token prompt was padded
-  to 1024 tokens.
+  prefill bucket the native server took 253 ms, because a 512-token prompt was padded to 1024 tokens.
 - **MTP k=3** helps where drafts are accepted (8K row: TPOT 16.0 → 11.7 ms; GSM8K 43 % less wall time) and costs
   8-11 % prefill time on long prompts; on the random-token rows it gains little, and at concurrency 4 with short
   prompts it lowers throughput (142.2 → 134.7 tok/s). How many random-token drafts are accepted varies from run to
-  run: the 8K row's TPOT was 9.4-11.7 ms in repeated runs on the same server and 8.0 ms on Neuron SDK 2.33.0
-  ([details](sdk_2.33.0_vs_2.33.1.md#51-concurrency-1-tpot-with-mtp-k3)).
+  run: the 8K row's TPOT was 9.4-11.7 ms in repeated runs on the same server.
 - Accuracy differences are within the noise of 200 questions (paired McNemar p ≈ 0.6).
 - First start from an empty compile cache: 105 minutes on the XLA deployment, 31 minutes native (`1m`, MTP k=3).

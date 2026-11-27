@@ -54,14 +54,14 @@ Key numbers (one trn2.48xlarge, `1m` profile with MTP k=3, `scripts/run_bench.sh
 | First start from an empty compile cache | 31 minutes |
 
 The GSM8K / MMLU row is a quick regression check with thinking off; MMLU there asks for the answer letter only, which
-keeps the score below what the model reaches when it can reason (MMLU-Pro with thinking on: 0.80, see
+keeps the score below what the model reaches when it can reason (MMLU-Pro with thinking on: 0.78, see
 [Accuracy](#accuracy)).
 
 Time from a fresh instance to the first request, as measured:
 
 | Step | Time |
 |---|---|
-| Step 1: check, venv, patched vllm-neuron | about 8 minutes (measured on Neuron SDK 2.33.0; 17 minutes on 2.33.1, where the PyPI downloads were slow) |
+| Step 1: check, venv, patched vllm-neuron | about 17 minutes, mostly package downloads from PyPI |
 | Step 2: download 178 GB and check sha256 | depends on the bandwidth to Hugging Face (not measured) |
 | Step 3: first start, compiling every graph | about 31 minutes |
 | Step 5 / 6: smoke test / benchmark | under 1 minute / about 12 minutes |
@@ -127,7 +127,7 @@ local disk. Paths and defaults: [scripts/env.sh](scripts/env.sh).
 
 ## Step 1. Set up the software
 
-About 8 minutes (measured on Neuron SDK 2.33.0; 17 minutes on 2.33.1, where the PyPI downloads were slow).
+About 17 minutes, mostly package downloads from PyPI.
 
 ```bash
 cd /mnt/nvme/mimo
@@ -140,8 +140,8 @@ bash scripts/setup_source.sh    # clone vllm-neuron, apply the patches, check th
 
 - `check_host.sh` ends with `all checks passed`.
 - `setup_venv.sh` installs the DLAMI venv's exact package list ([requirements/serve-freeze.txt](requirements/serve-freeze.txt))
-  with `--no-deps` from PyPI and the Neuron pip index, then checks the result line by line (about 7 minutes on
-  Neuron SDK 2.33.0; 16 minutes on 2.33.1, where the PyPI downloads were slow).
+  with `--no-deps` from PyPI and the Neuron pip index, then checks the result line by line (about 16 minutes,
+  mostly downloads).
 - `setup_source.sh` clones [vllm-project/vllm-neuron](https://github.com/vllm-project/vllm-neuron) at
   `release-0.29.0.1.2.0`, applies the three patches with `git am`, checks the tree hashes against
   [sources.lock.json](sources.lock.json) and installs it in editable mode (needed: vLLM finds the plugin through its
@@ -329,8 +329,7 @@ core after the 940K prompt (limit 24 GiB). First start from an empty compile cac
 
 The same suite was run on the earlier deployment of this model with the PyTorch/XLA backend (Neuron SDK 2.32,
 vllm-neuron 0.24); the comparison and the 1M configuration with 4 sequences are in
-[results/bench_summary.md](results/bench_summary.md). The same runs on Neuron SDK 2.33.0 and the differences:
-[results/sdk_2.33.0_vs_2.33.1.md](results/sdk_2.33.0_vs_2.33.1.md).
+[results/bench_summary.md](results/bench_summary.md).
 
 Notes:
 
@@ -382,8 +381,9 @@ Details: [docs/configuration.md](docs/configuration.md), [docs/speculative-decod
   with the same weights: p95 error ratio 0.84-0.94 and σ ratio 1.00-1.04 for all four default configurations (below 1
   = closer to FP32 than the emulated GPU).
 - **GSM8K / MMLU-Pro** (1,319 / 1,000 questions, thinking on): FP8 equals BF16 weights within one paired standard
-  error (GSM8K greedy 0.9712 both). MMLU-Pro with GPU-aligned sampling and `max_tokens` 8192: 0.797 and 0.804 in two
-  runs.
+  error (GSM8K greedy 0.9712 both). On the default deployment (`1m`, MTP k=3), 1,000 MMLU-Pro test questions drawn
+  with Python `random.Random(0)`, temperature 1.0 / top-p 0.95, `max_tokens` 8192: 0.784 and 0.781 in two runs
+  (subset and scoring: [results/accuracy_summary.md](results/accuracy_summary.md#2-fp8-against-bf16-weights)).
 - **Audio**: word error rate 2.19-2.26 % on 1,551 LibriSpeech test-clean words without speculation.
 - `scripts/run_bench.sh`: GSM8K 98.0 %, MMLU 79.5 % (200 questions each).
 
